@@ -243,3 +243,5 @@ body[data-pag=enviar] .arch .ext.foto canvas{box-shadow:0 0 0 1px rgb(255 255 25
 .visor .marco{position:absolute;inset:16%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px rgb(0 0 0/.4);pointer-events:none}
 #gayuda{margin-top:14px}
 #gvis[hidden],#gcam[hidden]{display:none}
+.gate .alt{display:block;margin:14px auto 0;padding:6px 8px;border:0;background:none;color:var(--mut);font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer}
+.gate .alt:hover{color:var(--ink)}

@@ -23,7 +23,7 @@
       sesion = await r.json();            // el formulario reutiliza este permiso
       abrir(); $('#n').focus();
     } catch (e) { aviso(e.message); inp.value = ''; inp.focus(); }
-    finally { btn.disabled = false; btn.textContent = 'Continuar'; cam.disabled = false; camt.textContent = 'Abrir cámara y escanear'; }
+    finally { btn.disabled = false; btn.textContent = 'Entrar'; cam.disabled = false; camt.textContent = 'Abrir cámara y escanear'; }
   }
   // ---- Escáner de QR dentro de la página ----
   // Lee /?c=CODIGO (el QR del cartel) o solo los números. Usa el lector del navegador si existe (Chrome/Brave en Android)
@@ -93,6 +93,18 @@
   cam.onclick = abrirCamara; $('#gstop').onclick = cerrarCamara;
   addEventListener('pagehide', cerrarCamara);
 
+  // Dos pantallas: QR (celular y tableta) o escribir el código (computador). Un enlace pequeño cambia entre las dos.
+  const tit = $('#gt'), sub = g.querySelector('.sub'), alt = $('#galt');
+  function modo(escribir) {
+    cerrarCamara(); aviso('');
+    tit.textContent = escribir ? 'Escribe tu código' : 'Escanea el código del mostrador';
+    sub.textContent = escribir ? 'Son 6 números que te da el mostrador.' : 'Pídele a quien te atiende que te muestre el código para enviar tus archivos.';
+    inp.hidden = btn.hidden = !escribir; cam.hidden = ayuda.hidden = escribir;
+    alt.textContent = escribir ? 'Tengo un QR para escanear' : 'Prefiero escribir el código';
+    if (escribir && !rec) inp.focus();
+  }
+  alt.onclick = () => modo(inp.hidden);
+  modo(matchMedia('(hover: hover) and (pointer: fine)').matches);
   btn.onclick = entrar; inp.onkeydown = e => { if (e.key === 'Enter') entrar(); };
   inp.oninput = () => { inp.value = inp.value.replace(/\D/g, '').slice(0, LARGO); aviso(''); if (inp.value.length === LARGO) entrar(); };
   const c = new URLSearchParams(location.search).get('c'); if (c) history.replaceState(null, '', location.pathname);   // enlace/QR del local: /?c=CODIGO
