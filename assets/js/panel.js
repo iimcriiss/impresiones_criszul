@@ -7,21 +7,59 @@ async function api(m, body) {
 }
 const bajar = k => { const a = document.createElement('a'); a.href = '/api/admin?d=' + encodeURIComponent(k); document.body.append(a); a.click(); a.remove(); };
 const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>';
-function tarjeta(p) {
-  return '<article class="card ped rv"><header><span class="chip" title="' + esc(cod(p.id)) + '">#' + num(p.id) + '</span><time>' + new Date(p.f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) + '</time></header>'
-    + '<p><strong>' + (esc(p.m.c) || 'Sin nombre') + '</strong></p>' + (p.m.o ? '<p class="etq">Lo que pide el cliente</p><p class="nota">' + esc(p.m.o) + '</p>' : '')
-    + '<p class="etq">Archivos que envió (' + p.a.length + ')</p><ul class="tiles">' + p.a.map(x => '<li class="tile"><div class="ext">' + esc(ext(x.m.n || '')) + '</div><div class="tx"><span class="nom">' + esc(x.m.n || x.k) + '</span><em>' + fmt(x.s) + '</em></div><button class="mini" data-d="' + esc(x.k) + '" aria-label="Descargar ' + esc(x.m.n || '') + '">' + IC + '</button></li>').join('') + '</ul>'
-    + '<div class="acc"><button class="mini" data-r="' + esc(p.id) + '">Subir respuesta</button><button class="mini pri" data-t="' + esc(p.id) + '">Descargar todo</button><button class="mini del" data-b="' + esc(p.id) + '">Borrar</button></div></article>';
+const IC_UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 20h14"/></svg>';
+const IC_DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg>';
+const IC_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const desk = matchMedia('(min-width:860px)');   // computador: lista y detalle a la vez · celular: una pantalla a la vez
+let sel = null, anim = false;
+const hora = f => { const d = new Date(f); return new Date().toDateString() === d.toDateString() ? d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }); };
+const completa = f => new Date(f).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' });
+const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+
+// Miniaturas: se bajan de una en una (solo archivos de peso razonable) y se guardan para no repetirlas al repintar
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }, mc = new Map();
+let cola = Promise.resolve();
+const miniatura = (x, e) => {
+  const n = x.m.n || '';
+  if (!(FOTO.test(n) || PDF.test(n) || OFI.test(n)) || x.s > (FOTO.test(n) ? 25 : 30) * 1048576) return;
+  cola = cola.then(async () => {
+    try {
+      if (!e.isConnected) return;
+      const r = await fetch('/api/admin?d=' + encodeURIComponent(x.k)); if (!r.ok || !e.isConnected) return;
+      let b = await r.blob(); const m = MIME[n.split('.').pop().toLowerCase()]; if (m) b = new Blob([b], { type: m });
+      if (await miniDe(b, n, e, () => e.isConnected)) { const c = e.querySelector('canvas'); if (c) mc.set(x.k, c); }
+    } catch {}
+  });
+};
+
+const item = p => '<button type="button" class="it' + (p.id === sel ? ' on' : '') + '" data-p="' + esc(p.id) + '"><span class="chip">#' + num(p.id) + '</span><span class="in"><b>' + (esc(p.m.c) || 'Sin nombre') + '</b><small>' + pl(p.a.length, 'archivo', 'archivos') + ' · ' + fmt(p.s) + '</small></span><time>' + hora(p.f) + '</time></button>';
+function detalle(p) {
+  return '<article class="card det' + (anim ? ' nueva' : '') + '"><button type="button" class="atras" data-x="1">' + IC_BACK + 'Pedidos</button>'
+    + '<header><span class="chip">#' + num(p.id) + '</span><div><h2>' + (esc(p.m.c) || 'Sin nombre') + '</h2><time>' + completa(p.f) + ' · ' + fmt(p.s) + '</time></div></header>'
+    + (p.m.o ? '<p class="etq">Lo que pide el cliente</p><p class="nota">' + esc(p.m.o) + '</p>' : '')
+    + '<p class="etq">Archivos que envió (' + p.a.length + ')</p><ul class="fg">' + p.a.map(x => { const n = x.m.n || x.k;
+      return '<li class="fc"><div class="ext t-' + tipo(n) + '" data-k="' + esc(x.k) + '">' + esc(ext(n)) + '</div><div class="fi"><div class="tx"><span class="nom">' + esc(n) + '</span><em>' + fmt(x.s) + '</em></div><button type="button" class="dl" data-d="' + esc(x.k) + '" aria-label="Descargar ' + esc(n) + '">' + IC + '</button></div></li>'; }).join('') + '</ul>'
+    + '<div class="acc2"><button type="button" class="mini pri" data-t="' + esc(p.id) + '">Descargar todo</button><button type="button" class="mini" data-r="' + esc(p.id) + '">' + IC_UP + 'Subir respuesta</button><button type="button" class="mini del" data-b="' + esc(p.id) + '" aria-label="Borrar pedido" title="Borrar pedido">' + IC_DEL + '</button></div></article>';
 }
 function pintar() {
   g = {}; for (const x of datos) (g[x.k.split('/')[1]] = g[x.k.split('/')[1]] || []).push(x);
-  const ped = Object.keys(g).map(id => ({ id, a: g[id].sort((p, q) => p.k.localeCompare(q.k)), f: Math.max(...g[id].map(x => +new Date(x.f))), m: g[id][0].m })).sort((p, q) => q.f - p.f);
+  const ped = Object.keys(g).map(id => ({ id, a: g[id].sort((p, q) => p.k.localeCompare(q.k)), f: Math.max(...g[id].map(x => +new Date(x.f))), m: g[id][0].m, s: g[id].reduce((t, x) => t + x.s, 0) })).sort((p, q) => q.f - p.f);
   const peso = datos.reduce((s, x) => s + x.s, 0);
   $('#stats').innerHTML = '<span><b>' + ped.length + '</b>pedidos</span><span><b>' + datos.length + '</b>archivos</span><span><b>' + fmt(peso) + '</b>en total</span>';
+  if (!ped.some(p => p.id === sel)) sel = null;
+  if (desk.matches && !sel && ped.length) sel = ped[0].id;   // en computador siempre hay uno abierto
+  $('#panel').classList.toggle('ver-det', !!sel && !desk.matches);
   const t = bus.toLowerCase(), vis = t ? ped.filter(p => ('#' + num(p.id) + ' ' + cod(p.id) + ' ' + (p.m.c || '') + ' ' + (p.m.o || '') + ' ' + p.a.map(x => x.m.n || '').join(' ')).toLowerCase().includes(t)) : ped;
-  $('#lista').innerHTML = vis.length ? vis.map(tarjeta).join('') : '<p class="vacio">' + (ped.length ? 'Nada coincide con tu búsqueda.' : 'Aún no hay archivos. Cuando alguien envíe, aparecerán aquí.') + '</p>';
+  $('#lista').innerHTML = vis.length ? vis.map(item).join('') : '<p class="vacio">' + (ped.length ? 'Nada coincide con tu búsqueda.' : 'Aún no hay archivos. Cuando alguien envíe, aparecerán aquí.') + '</p>';
   [...$('#lista').children].forEach((c, i) => c.style.setProperty('--d', Math.min(i, 8)));
+  const p = ped.find(x => x.id === sel), det = $('#det');
+  det.innerHTML = p ? detalle(p) : '<div class="card det vac">Elige un pedido de la lista.</div>'; anim = false;
+  if (p) p.a.forEach(x => { const e = det.querySelector('.ext[data-k="' + x.k + '"]'); if (!e) return; if (mc.has(x.k)) { e.textContent = ''; e.classList.add('foto'); e.append(mc.get(x.k)); } else miniatura(x, e); });
 }
+function abrir(id) { sel = id; anim = true; if (!desk.matches && !(history.state && history.state.d)) history.pushState({ d: 1 }, ''); pintar(); window.scrollTo({ top: 0 }); }
+function cerrar() { if (history.state && history.state.d) history.back(); else { sel = null; pintar(); } }
+addEventListener('popstate', () => { if (!desk.matches) { sel = null; pintar(); } });
+desk.onchange = () => { if (!$('#panel').hidden) pintar(); };
 async function cargar() { datos = await api('GET'); pintar(); $('#loginbox').hidden = true; $('#panel').hidden = false; }
 function subirRespuesta(id) {
   const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true;
@@ -36,13 +74,15 @@ function subirRespuesta(id) {
   };
   inp.click();
 }
-$('#lista').onclick = async e => {
+$('#split').onclick = async e => {
+  const it = e.target.closest('.it'); if (it) return abrir(it.dataset.p);
   const b = e.target.closest('button'); if (!b) return;
   try {
+    if (b.dataset.x) return cerrar();
     if (b.dataset.d) return bajar(b.dataset.d);
     if (b.dataset.t) { for (const x of g[b.dataset.t]) { bajar(x.k); await new Promise(r => setTimeout(r, 700)); } return; }
     if (b.dataset.r) return subirRespuesta(b.dataset.r);
-    if (b.dataset.b && confirm('¿Borrar este pedido y sus archivos? No se puede deshacer.')) { await api('POST', { accion: 'borrar', pedido: b.dataset.b }); await cargar(); toast('Pedido borrado.'); }
+    if (b.dataset.b && confirm('¿Borrar este pedido y sus archivos? No se puede deshacer.')) { await api('POST', { accion: 'borrar', pedido: b.dataset.b }); sel = null; await cargar(); if (history.state && history.state.d) history.back(); toast('Pedido borrado.'); }
   } catch (er) { toast(er.message, 1); }
 };
 $('#buscar').oninput = e => { bus = e.target.value.trim(); pintar(); };
@@ -52,12 +92,6 @@ $('#login').onsubmit = async e => {
 };
 $('#act').onclick = () => cargar().then(() => toast('Actualizado.')).catch(er => toast(er.message, 1));
 $('#sal').onclick = async () => { await api('POST', { accion: 'salir' }).catch(() => {}); location.reload(); };
-// Vista: cuadrícula o lista (se recuerda la elección)
-const V = { grid: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Cuadrícula', lista: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Lista' };
-let vista = 'grid'; try { vista = localStorage.getItem('vista') === 'lista' ? 'lista' : 'grid'; } catch {}
-function aplicarVista() { $('#lista').classList.toggle('lista', vista === 'lista'); $('#vista').innerHTML = V[vista === 'lista' ? 'grid' : 'lista']; }
-$('#vista').onclick = () => { vista = vista === 'lista' ? 'grid' : 'lista'; try { localStorage.setItem('vista', vista); } catch {} aplicarVista(); };
-aplicarVista();
 cargar().catch(() => {}); // si ya hay sesión abierta, entra directo
 // Actualización automática cada 30 s (solo si la pestaña está a la vista y el panel abierto)
 const firmaDatos = d => d.map(x => x.k + ':' + x.s).join('|');

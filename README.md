@@ -5,7 +5,7 @@ Los clientes entran con el código del mostrador, suben archivos en `/` y recibe
 ## Estructura
 - `index.html`, `recoger.html`, `admin.html` — las 3 páginas
 - `assets/css/estilos.css` — todos los estilos (fondo, colores, modo oscuro)
-- `assets/js/` — `comun.js` (utilidades), `pre.js` (se carga en el `<head>`; evita que parpadee la pantalla del código), `gate.js` (pantalla del código de la tienda y escáner de QR), `jsqr.js` (lector de QR para iPhone/Safari; se carga solo cuando hace falta), `trans.js` (transición entre `index` y `recoger`), `enviar.js`, `recoger.js`, `panel.js`, `ui.js`
+- `assets/js/` — `comun.js` (utilidades), `pre.js` (se carga en el `<head>`; evita que parpadee la pantalla del código), `gate.js` (pantalla del código de la tienda y escáner de QR), `mini.js` (miniaturas de archivos, compartido), `jsqr.js` (lector de QR para iPhone/Safari; se carga solo cuando hace falta), `trans.js` (transición entre `index` y `recoger`), `enviar.js`, `recoger.js`, `panel.js`, `ui.js`
 - `assets/img/` — `fondo.jpg` (cámbiala por otra con el mismo nombre) e iconos
 - `assets/fonts/` — Saeada (`.woff`), Inter y Bricolage (`.woff2`)
 - `functions/_middleware.js` — cabeceras de seguridad para toda la API
@@ -18,7 +18,7 @@ Los clientes entran con el código del mostrador, suben archivos en `/` y recibe
 - El nombre es opcional. Al tocar **Enviar**, si la verificación «no soy un robot» aún no termina, espera hasta 12 s en vez de fallar.
 - Al terminar aparece el número del pedido (el código largo ya no se muestra) y el botón **Subir más archivos**, que vuelve al formulario limpio (conserva el nombre). También está el acceso a **Descargar mis archivos**.
 - El código de la tienda se recuerda 5 h 30 min en el navegador (`localStorage`, clave `acc`), así que al volver desde *Recoger* no aparece la pantalla de nuevo. El servidor sigue validando la cookie de 6 h; si ya no sirve, la pantalla vuelve a pedir el código.
-- El panel (`admin.html`) tiene lista o cuadrícula, buscador y se actualiza solo cada 60 s. **Descargar todo** es el botón principal de cada pedido.
+- El panel (`admin.html`) tiene **lista de pedidos + detalle**: en computador se ven los dos a la vez; en celular se ve primero la lista y, al tocar un pedido, su detalle (con «← Pedidos» o el botón atrás para volver). El detalle muestra los archivos con su miniatura, el botón de descarga de cada uno, y abajo **Descargar todo**, **Subir respuesta** y borrar. Tiene buscador y se actualiza solo cada 60 s.
 
 ## Pantalla de entrada (código del mostrador)
 - Título: «Escanea el código del mostrador». En **celular y tableta** se muestra el botón **Abrir cámara y escanear** (con el enlace «Prefiero escribir el código»); en **computador y portátil** sale directo el campo de 6 números (con el enlace «Tengo un QR para escanear»).
@@ -35,7 +35,7 @@ Los clientes entran con el código del mostrador, suben archivos en `/` y recibe
 - Al terminar el envío (`terminar()` y `mostrar()` en `enviar.js`, estilos al final de `estilos.css`): las tarjetas de los archivos vuelan al ícono de subir, el botón Enviar se encoge a un círculo verde con check y chispas, y la pantalla de pedido recibido entra con los elementos escalonados y el número girando como un odómetro (unos 3 s en total). Con «reducir movimiento» se muestra directo, sin animación.
 - Botones de descargar y de volver a enviar: estilo C1 (relleno rosado suave e ícono cuadrado).
 - La transición entre `index` y `recoger` es una cortina doble (roja y vino, 340 ms por tramo); se apaga con «reducir movimiento» del sistema.
-- Al cambiar un `.css` o `.js`, sube el número `?v=` en los `.html` para que los navegadores no usen la copia vieja. Versiones actuales: estilos 18, gate 16, enviar 16, recoger 14, trans 2.
+- Al cambiar un `.css` o `.js`, sube el número `?v=` en los `.html` para que los navegadores no usen la copia vieja. Versiones actuales: estilos 21, gate 16, enviar 17, recoger 15, panel 14, mini 2, trans 2.
 
 ## Puesta en marcha (Cloudflare)
 1. **R2 → Create bucket**, por ejemplo `archivos-impresion`.

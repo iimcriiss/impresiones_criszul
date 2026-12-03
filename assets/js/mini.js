@@ -34,9 +34,9 @@ async function pdfMini(file) {
 }
 function dibujar(e, src, arriba) {
   const c = document.createElement('canvas'), x = c.getContext('2d'), s = Math.min(src.width, src.height);
-  c.width = c.height = 128; c.setAttribute('aria-hidden', 'true');
-  if (arriba) { x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); }
-  x.drawImage(src, (src.width - s) / 2, arriba ? 0 : (src.height - s) / 2, s, s, 0, 0, 128, 128);
+  c.width = c.height = 192; c.setAttribute('aria-hidden', 'true');
+  if (arriba) { x.fillStyle = '#fff'; x.fillRect(0, 0, 192, 192); }
+  x.drawImage(src, (src.width - s) / 2, arriba ? 0 : (src.height - s) / 2, s, s, 0, 0, 192, 192);
   e.textContent = ''; e.classList.add('foto'); e.append(c);
 }
 // Pone la miniatura de un File/Blob dentro de e (el cuadrito con la extensión). vale() es opcional: si devuelve false al terminar, no dibuja.
