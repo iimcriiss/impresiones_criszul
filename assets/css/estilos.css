@@ -259,3 +259,24 @@ body[data-pag] .descargar .fl{color:#ff7286}
 .tr i{position:absolute;inset:0;display:block;will-change:transform}
 .tr i:nth-child(1){background:linear-gradient(135deg,#d6283d,#ee4a62)}
 .tr i:nth-child(2){background:#2a1a1f}
+/* Animación al terminar el envío (ver terminar() en enviar.js) */
+body[data-pag=enviar] #go{transition:width .45s cubic-bezier(.6,0,.2,1),background .3s,transform .25s cubic-bezier(.22,1,.36,1),filter .2s}
+body[data-pag=enviar] #go .ck{position:absolute;inset:0;margin:auto;width:28px;height:28px;fill:none;stroke:#0b2a1b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .35s ease .3s}
+body[data-pag=enviar] #go.fin{width:58px;padding:0;margin-left:auto;margin-right:auto;background:var(--ok);opacity:1;animation:none}
+body[data-pag=enviar] #go.fin span{opacity:0;transition:opacity .15s}
+body[data-pag=enviar] #go.fin .ck{stroke-dashoffset:0}
+body[data-pag=enviar] .exito.stag{animation:entra .45s cubic-bezier(.22,1,.36,1) both}
+body[data-pag=enviar] .exito.stag>*:not(.ok){opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease}
+body[data-pag=enviar] .exito.stag.on>*:not(.ok){opacity:1;transform:none}
+body[data-pag=enviar] .exito.stag.on>:nth-child(2){transition-delay:.15s}
+body[data-pag=enviar] .exito.stag.on>:nth-child(3){transition-delay:.25s}
+body[data-pag=enviar] .exito.stag.on>:nth-child(4){transition-delay:.3s}
+body[data-pag=enviar] .exito.stag.on>:nth-child(5){transition-delay:.9s}
+body[data-pag=enviar] .exito.stag.on>:nth-child(6){transition-delay:.95s}
+body[data-pag=enviar] .exito.stag.on>:nth-child(7){transition-delay:1s}
+body[data-pag=enviar] .exito.stag.on>:nth-child(8){transition-delay:1.05s}
+body[data-pag=enviar] .exito.stag.on>:nth-child(9){transition-delay:1.1s}
+.cod.rod{display:flex;justify-content:center;line-height:1.15}
+.cod .od{display:block;height:1.15em;overflow:hidden}
+.cod .od b{display:block;font-weight:inherit}
+.cod .od b span{display:block;height:1.15em}

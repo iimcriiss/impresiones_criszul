@@ -173,6 +173,64 @@ const subir = f => new Promise((ok, ko) => {
   x.send(f.file);
 });
 
+// ---- Animación al terminar el envío: los archivos vuelan al ícono, el botón se vuelve un check con chispas,
+// y el pedido aparece con entrada escalonada y el número girando como un odómetro. Con «reducir movimiento» se salta todo.
+const esp = ms => new Promise(r => setTimeout(r, ms));
+function chispas(el) {
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, cols = ['#ff7286', '#d6283d', '#4cc38a', '#ffd1d8'];
+  for (let i = 0; i < 14; i++) {
+    const e = document.createElement('div'), a = i / 14 * Math.PI * 2 + Math.random() * .4, d = 55 + Math.random() * 40;
+    e.setAttribute('aria-hidden', 'true');
+    Object.assign(e.style, { position: 'fixed', left: cx - 3 + 'px', top: cy - 3 + 'px', width: '7px', height: '7px', borderRadius: '50%', background: cols[i % 4], pointerEvents: 'none', zIndex: 60 });
+    document.body.append(e);
+    e.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px) scale(.2)', opacity: 0 }], { duration: 650 + Math.random() * 250, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => e.remove();
+  }
+}
+async function volar() {
+  const ic = $('#drop .ic'), lis = [...$('#ls').children].filter(li => li.classList.contains('arch'));
+  // la página no se mueve (el botón que se vuelve check debe seguir a la vista); si el ícono quedó fuera de pantalla, los archivos vuelan hacia el borde de arriba
+  const q = ic.getBoundingClientRect(), cx = Math.min(Math.max(q.left + q.width / 2, 20), innerWidth - 20), cy = Math.max(q.top + q.height / 2, 20), ls = $('#ls').getBoundingClientRect();
+  const vis = lis.filter(li => { const r = li.getBoundingClientRect(); return r.bottom > ls.top && r.top < ls.bottom; }).slice(0, 6);
+  // copias fijas de las tarjetas (así no las recorta la lista con scroll) que viajan al ícono
+  vis.forEach((li, i) => {
+    const r = li.getBoundingClientRect(), c = li.cloneNode(true), a = li.querySelectorAll('canvas'), b = c.querySelectorAll('canvas');
+    a.forEach((x, k) => b[k].getContext('2d').drawImage(x, 0, 0));
+    c.classList.add('ya'); c.setAttribute('aria-hidden', 'true');
+    Object.assign(c.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: '0', zIndex: 50, pointerEvents: 'none', animation: 'none', transition: 'none' });
+    document.body.append(c);
+    c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (cx - (r.left + r.width / 2)) + 'px,' + (cy - (r.top + r.height / 2)) + 'px) scale(.08)', opacity: 0 }], { duration: 550, delay: i * 90, easing: 'cubic-bezier(.6,0,.8,.4)', fill: 'forwards' }).onfinish = () => c.remove();
+  });
+  lis.forEach(li => { li.style.visibility = 'hidden'; });
+  await esp(550 + Math.max(vis.length - 1, 0) * 90 - 120);
+  ic.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+  await esp(380);
+}
+async function convertir() {
+  if (!go.querySelector('.ck')) go.insertAdjacentHTML('beforeend', '<svg class="ck" viewBox="0 0 26 26" aria-hidden="true"><path d="M6 13.5l5 5 9-10"/></svg>');
+  go.classList.add('fin'); await esp(750);
+  chispas(go); await esp(250);
+}
+const terminar = () => quieto ? Promise.resolve() : Promise.all([volar(), esp(350).then(convertir)]);
+function mostrar(n, nom, anim) {
+  const ex = $('#exito'), cod = $('#cod');
+  cod.dataset.n = '#' + n; $('#quien').textContent = nom ? 'A nombre de ' + nom : '';
+  cod.textContent = ''; cod.classList.toggle('rod', anim);
+  if (anim) {
+    cod.setAttribute('role', 'img'); cod.setAttribute('aria-label', '#' + n);
+    ['#', ...String(n)].forEach(ch => {
+      const w = document.createElement('span'); w.className = 'od'; w.setAttribute('aria-hidden', 'true');
+      if (ch === '#') w.textContent = '#';
+      else { const col = document.createElement('b'); for (let k = 0; k < 20; k++) { const d = document.createElement('span'); d.textContent = k % 10; col.append(d); } col.dataset.y = -((10 + +ch) / 20 * 100); w.append(col); }
+      cod.append(w);
+    });
+  } else { cod.removeAttribute('role'); cod.removeAttribute('aria-label'); cod.textContent = '#' + n; }
+  ex.classList.toggle('stag', anim); $('#f').hidden = true; ex.hidden = false;
+  if (!anim) return;
+  void ex.offsetWidth; ex.classList.add('on');
+  setTimeout(() => cod.querySelectorAll('b').forEach((c, i) => { c.style.transition = 'transform ' + (.7 + i * .18) + 's cubic-bezier(.2,.8,.2,1)'; c.style.transform = 'translateY(' + c.dataset.y + '%)'; }), 300);
+  setTimeout(() => ex.classList.remove('stag', 'on'), 2300);
+}
+
 $('#f').onsubmit = async e => {
   e.preventDefault(); if (enviando) return; msg('');
   if (!files.length) return msg('Elige al menos un archivo.');
@@ -196,13 +254,15 @@ $('#f').onsubmit = async e => {
       pinta(f); global();
     }
     if (fallos) throw new Error('No se enviaron ' + fallos + ' archivo(s). Toca Enviar para reintentar.');
-    const nom = val('#n'); $('#cod').textContent = '#' + num(sesion.pedido); $('#quien').textContent = nom ? 'A nombre de ' + nom : ''; $('#f').hidden = true; $('#exito').hidden = false; sesion = null;
+    const nom = val('#n'), n = num(sesion.pedido); sesion = null;
+    try { await terminar(); } catch {}   // la animación nunca debe impedir mostrar el pedido
+    mostrar(n, nom, !quieto);
   } catch (er) { msg(er.message); }
   finally { enviando = false; go.disabled = false; render(); }
 };
 $('#mas').onclick = () => {
   files = []; sesion = null; token = ''; if (window.turnstile) try { turnstile.reset(); } catch {}
   msg(''); $('#copiar').textContent = 'Copiar número';
-  $('#exito').hidden = true; $('#f').hidden = false; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('#exito').hidden = true; $('#exito').classList.remove('stag', 'on'); go.classList.remove('fin'); $('#f').hidden = false; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 };
-$('#copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#cod').textContent); $('#copiar').textContent = '¡Copiado!'; } catch {} };
+$('#copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#cod').dataset.n || $('#cod').textContent); $('#copiar').textContent = '¡Copiado!'; } catch {} };
