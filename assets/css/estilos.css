@@ -205,3 +205,19 @@ body[data-pag=enviar] .descargar:hover .fl{transform:translateX(5px)}
 body[data-pag=enviar] .exito .ok{animation:pop .55s cubic-bezier(.34,1.56,.64,1) both}
 body[data-pag=enviar] .exito .ok svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:trazo .6s .2s ease-out forwards}
 @media (prefers-reduced-motion:reduce){body[data-pag=enviar] .arch,body[data-pag=enviar] .arch::after,body[data-pag=enviar] .arch .ext::after,body[data-pag=enviar] .barra i,body[data-pag=enviar] #drop svg,body[data-pag=enviar] .btn:disabled,body[data-pag=enviar] .exito .ok,body[data-pag=enviar] .exito .ok svg path{animation:none!important;stroke-dashoffset:0}}
+
+/* ===== Resumen, miniaturas, nombre cortado, botón que se llena y salida de tarjetas ===== */
+.resumen{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 2px 0;color:var(--mut);font-size:.9rem;font-weight:600}
+.resumen button{border:0;background:none;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;padding:6px 12px;border-radius:999px;transition:background .2s}
+.resumen button:hover{background:rgb(255 114 134/.14)}
+body[data-pag=enviar] #ls{margin-top:6px}
+body[data-pag=enviar] .arch .ext.foto{background:none;padding:0}
+.ext canvas{display:block;width:100%;height:100%;border-radius:12px}
+body[data-pag=enviar] .arch .nom{display:flex;min-width:0}
+.nom .n1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nom .n2{flex:none;white-space:pre}
+body[data-pag=enviar] #go{position:relative;overflow:hidden;isolation:isolate}
+body[data-pag=enviar] #go .rell{position:absolute;top:0;bottom:0;left:0;width:0;z-index:-1;background:linear-gradient(135deg,var(--b1),var(--b2));transition:width .4s cubic-bezier(.22,1,.36,1)}
+body[data-pag=enviar] #go.llena{background:rgb(255 255 255/.12)}
+body[data-pag=enviar] #go.llena:disabled{opacity:1;animation:none}
+body[data-pag=enviar] .arch.sale{animation:none;pointer-events:none;overflow:hidden;opacity:0;transform:translateX(56px) scale(.96);margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;transition:max-height .3s cubic-bezier(.22,1,.36,1),opacity .22s,transform .3s cubic-bezier(.22,1,.36,1),margin .3s,padding .3s,border-width .3s}

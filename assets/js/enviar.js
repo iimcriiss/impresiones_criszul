@@ -1,5 +1,5 @@
 const CFG = { negocio: 'Impresiones Criszul', turnstile: '0x4AAAAAAFN7qJ9dj6ZUCcQd' }; // ← nombre del negocio · clave pública de Turnstile (opcional)
-const MAX = 50 * 1048576, MAX_ARCH = 10, OK = /\.(pdf|jpe?g|png|webp|heic|heif|docx?|xlsx?|pptx?|txt)$/i;
+const MAX = 50 * 1048576, MAX_ARCH = 10, OK = /\.(pdf|jpe?g|png|webp|heic|heif|docx?|xlsx?|pptx?|txt)$/i, FOTO = /\.(jpe?g|png|webp|heic|heif)$/i;
 const val = s => $(s).value.trim(), msg = t => { $('#msg').textContent = t; };
 let files = [], token = '', sesion = null, enviando = false;
 document.title = 'Enviar archivos · ' + CFG.negocio; $('#neg').textContent = CFG.negocio;
@@ -11,13 +11,51 @@ if (CFG.turnstile) {
   const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; s.async = true; document.head.append(s);
 }
 const libre = () => [...Array(MAX_ARCH).keys()].find(i => !files.some(f => f.i === i));
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Botón Enviar: una capa de relleno que crece con el progreso total y una etiqueta encima
+const go = $('#go'), rell = document.createElement('span'), lab = document.createElement('span');
+rell.className = 'rell'; go.textContent = ''; go.append(rell, lab);
+const etq = t => { lab.textContent = t; };
 const rotulo = () => files.length ? 'Enviar ' + files.length + (files.length > 1 ? ' archivos' : ' archivo') : 'Enviar';
+function global() {
+  const tot = files.reduce((s, f) => s + f.file.size, 0) || 1;
+  const hecho = files.reduce((s, f) => s + f.file.size * (f.ok ? 1 : f.p || 0), 0);
+  const p = Math.round(hecho / tot * 100);
+  rell.style.width = p + '%';
+  if (enviando) etq('Enviando… ' + p + '%');
+}
+
+// Resumen sobre la lista: «3 archivos · 3.8 MB» y «Quitar todos»
+const res = document.createElement('div'), cnt = document.createElement('span'), todos = document.createElement('button');
+res.className = 'resumen'; res.hidden = true; todos.type = 'button'; todos.textContent = 'Quitar todos';
+res.append(cnt, todos); $('#ls').before(res);
+
+// Nombre cortado por el medio: el final (últimos caracteres + extensión) siempre se ve
+function partir(nombre) {
+  const p = nombre.lastIndexOf('.'), base = p > 0 ? nombre.slice(0, p) : nombre, ex = p > 0 ? nombre.slice(p) : '';
+  return base.length > 12 ? [base.slice(0, -6), base.slice(-6) + ex] : [base, ex];
+}
+// Miniatura de fotos dibujada en un <canvas> (no necesita permisos extra de imágenes). Una a la vez para no saturar el celular
+let cola = Promise.resolve();
+const mini = (f, e) => { cola = cola.then(async () => {
+  if (!files.includes(f)) return;
+  try {
+    const bm = await createImageBitmap(f.file, { resizeWidth: 96, resizeQuality: 'medium' });
+    const c = document.createElement('canvas'), x = c.getContext('2d'), s = Math.min(bm.width, bm.height);
+    c.width = c.height = 96; c.setAttribute('aria-hidden', 'true');
+    x.drawImage(bm, (bm.width - s) / 2, (bm.height - s) / 2, s, s, 0, 0, 96, 96); bm.close();
+    e.textContent = ''; e.classList.add('foto'); e.append(c);
+  } catch {} // HEIC en navegadores que no lo leen: se queda la etiqueta de la extensión
+}); };
+
 // Cada archivo tiene su <li> propio que se crea una sola vez y se actualiza en sitio (sin parpadeo)
 function crear(f) {
-  const li = document.createElement('li'), e = document.createElement('div'), n = document.createElement('div'), em = document.createElement('em'), b = document.createElement('button'), br = document.createElement('div'), i = document.createElement('i');
-  e.className = 'ext'; e.textContent = ext(f.file.name); n.className = 'nom'; n.textContent = f.file.name;
-  b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Quitar ' + f.file.name); b.onclick = () => { files.splice(files.indexOf(f), 1); render(); };
+  const li = document.createElement('li'), e = document.createElement('div'), n = document.createElement('div'), n1 = document.createElement('span'), n2 = document.createElement('span'), em = document.createElement('em'), b = document.createElement('button'), br = document.createElement('div'), i = document.createElement('i');
+  const [a, z] = partir(f.file.name);
+  e.className = 'ext'; e.textContent = ext(f.file.name); if (FOTO.test(f.file.name)) mini(f, e);
+  n.className = 'nom'; n.title = f.file.name; n1.className = 'n1'; n1.textContent = a; n2.className = 'n2'; n2.textContent = z; n.append(n1, n2);
+  b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Quitar ' + f.file.name); b.onclick = () => quitar(f);
   br.className = 'barra'; br.hidden = true; br.append(i);
   li.append(e, n, em, b, br); f.el = { li, em, br, i };
   setTimeout(() => { f.vis = true; }, 450);
@@ -29,10 +67,23 @@ function pinta(f) {
   em.textContent = f.st;
   br.hidden = f.p == null; if (f.p != null) i.style.width = Math.round(f.p * 100) + '%';
 }
+// La tarjeta se desliza hacia la derecha y la lista se cierra suavemente donde estaba
+function sacar(f, retraso) {
+  const li = f.el && f.el.li; if (!li) return;
+  if (quieto) return li.remove();
+  li.style.maxHeight = li.offsetHeight + 'px'; li.style.transitionDelay = retraso + 'ms';
+  li.classList.add('sale'); void li.offsetHeight; li.style.maxHeight = '0px';
+  setTimeout(() => li.remove(), 340 + retraso);
+}
+function quitar(f) { if (enviando || !files.includes(f)) return; files.splice(files.indexOf(f), 1); sacar(f, 0); render(); }
+todos.onclick = () => { if (enviando) return; const l = files; files = []; l.forEach((f, k) => sacar(f, Math.min(k, 8) * 45)); render(); };
 function render() {
-  if (!enviando) $('#go').textContent = rotulo();
+  if (!enviando) { etq(rotulo()); go.classList.remove('llena'); rell.style.width = '0'; }
+  const peso = files.reduce((s, f) => s + f.file.size, 0);
+  res.hidden = !files.length; todos.hidden = files.length < 2 || enviando;
+  cnt.textContent = files.length + (files.length > 1 ? ' archivos' : ' archivo') + ' · ' + fmt(peso);
   const ul = $('#ls');
-  [...ul.children].forEach(li => { if (!files.some(f => f.el && f.el.li === li)) li.remove(); });
+  [...ul.children].forEach(li => { if (!li.classList.contains('sale') && !files.some(f => f.el && f.el.li === li)) li.remove(); });
   files.forEach(f => { pinta(f); if (f.el.li.parentNode !== ul) ul.append(f.el.li); });
 }
 const TIPOS = 'PDF, fotos (JPG, PNG, WEBP, HEIC), Word, Excel, PowerPoint o TXT';
@@ -75,7 +126,7 @@ const subir = f => new Promise((ok, ko) => {
   const x = new XMLHttpRequest(); x.open('PUT', '/api/subir');
   const h = { 'content-type': 'application/octet-stream', 'x-ticket': sesion.ticket, 'x-indice': f.i, 'x-nombre': encodeURIComponent(f.file.name), 'x-cliente': encodeURIComponent(val('#n')) };
   for (const k in h) x.setRequestHeader(k, h[k]);
-  x.upload.onprogress = e => { if (e.lengthComputable) { f.p = e.loaded / e.total; f.st = Math.round(f.p * 100) + '%'; pinta(f); } };
+  x.upload.onprogress = e => { if (e.lengthComputable) { f.p = e.loaded / e.total; f.st = Math.round(f.p * 100) + '%'; pinta(f); global(); } };
   x.onload = () => x.status < 300 ? ok() : ko(new Error((() => { try { return JSON.parse(x.responseText).error; } catch {} })() || 'No se pudo subir.'));
   x.onerror = () => ko(new Error('Sin conexión. Inténtalo de nuevo.'));
   x.send(f.file);
@@ -85,7 +136,7 @@ $('#f').onsubmit = async e => {
   e.preventDefault(); if (enviando) return; msg('');
   if (!files.length) return msg('Elige al menos un archivo.');
   if (CFG.turnstile && !token && !sesion) return msg('Confirma que no eres un robot.');
-  enviando = true; $('#go').disabled = true; $('#go').textContent = 'Enviando…'; files.forEach(pinta);
+  enviando = true; go.disabled = true; go.classList.add('llena'); render(); global();
   try {
     if (!sesion) {
       const r = await fetch('/api/subir', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) });
@@ -96,12 +147,12 @@ $('#f').onsubmit = async e => {
     for (const f of files) {
       if (f.ok) continue; f.err = false; f.p = 0; f.st = '0%'; pinta(f);
       try { await subir(f); f.ok = true; f.p = 1; f.st = 'Listo'; } catch (er) { fallos++; f.err = true; f.p = null; f.st = er.message; }
-      pinta(f);
+      pinta(f); global();
     }
     if (fallos) throw new Error('No se enviaron ' + fallos + ' archivo(s). Toca Enviar para reintentar.');
     $('#cod').textContent = cod(sesion.pedido); $('#f').hidden = true; $('#exito').hidden = false; sesion = null;
   } catch (er) { msg(er.message); }
-  finally { enviando = false; $('#go').disabled = false; render(); }
+  finally { enviando = false; go.disabled = false; render(); }
 };
 $('#mas').onclick = () => {
   files = []; sesion = null; token = ''; if (window.turnstile) try { turnstile.reset(); } catch {}
