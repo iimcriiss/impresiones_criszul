@@ -221,3 +221,13 @@ body[data-pag=enviar] #go .rell{position:absolute;top:0;bottom:0;left:0;width:0;
 body[data-pag=enviar] #go.llena{background:rgb(255 255 255/.12)}
 body[data-pag=enviar] #go.llena:disabled{opacity:1;animation:none}
 body[data-pag=enviar] .arch.sale{animation:none;pointer-events:none;overflow:hidden;opacity:0;transform:translateX(56px) scale(.96);margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;transition:max-height .3s cubic-bezier(.22,1,.36,1),opacity .22s,transform .3s cubic-bezier(.22,1,.36,1),margin .3s,padding .3s,border-width .3s}
+
+/* ===== Cuadro de color por tipo (cuando no hay vista previa) ===== */
+body[data-pag=enviar] .arch .ext.t-pdf{background:rgb(255 122 138/.16);color:#ff7a8a}
+body[data-pag=enviar] .arch .ext.t-doc{background:rgb(110 168 255/.16);color:#8ab8ff}
+body[data-pag=enviar] .arch .ext.t-xls{background:rgb(76 195 138/.16);color:#4cc38a}
+body[data-pag=enviar] .arch .ext.t-ppt{background:rgb(255 176 103/.16);color:#ffb067}
+body[data-pag=enviar] .arch .ext.t-txt{background:rgb(196 166 171/.16);color:var(--mut)}
+body[data-pag=enviar] .arch .ext.t-img{background:rgb(190 140 255/.16);color:#c9a2ff}
+body[data-pag=enviar] .arch .ext.foto{background:none;padding:0}
+body[data-pag=enviar] .arch .ext.foto canvas{box-shadow:0 0 0 1px rgb(255 255 255/.14)}
