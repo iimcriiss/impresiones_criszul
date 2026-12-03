@@ -25,7 +25,7 @@
   }
   btn.onclick = entrar; inp.onkeydown = e => { if (e.key === 'Enter') entrar(); };
   inp.oninput = () => { inp.value = inp.value.replace(/\D/g, '').slice(0, LARGO); aviso(''); if (inp.value.length === LARGO) entrar(); };
-  const c = new URLSearchParams(location.search).get('c');   // enlace/QR del local: /?c=CODIGO
+  const c = new URLSearchParams(location.search).get('c'); if (c) history.replaceState(null, '', location.pathname);   // enlace/QR del local: /?c=CODIGO
   if (c) { inp.value = c.replace(/\D/g, '').slice(0, LARGO); entrar(); }
   else fetch('/api/subir').then(r => { if (r.ok) abrir(); else if (rec) volver(); }).catch(() => {});   // si ya entró hace poco, no se pide otra vez
 })();

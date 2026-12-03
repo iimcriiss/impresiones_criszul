@@ -191,13 +191,13 @@ $('#f').onsubmit = async e => {
       pinta(f); global();
     }
     if (fallos) throw new Error('No se enviaron ' + fallos + ' archivo(s). Toca Enviar para reintentar.');
-    $('#cod').textContent = cod(sesion.pedido); $('#f').hidden = true; $('#exito').hidden = false; sesion = null;
+    const nom = val('#n'); $('#cod').textContent = '#' + num(sesion.pedido); $('#cod2').textContent = cod(sesion.pedido); $('#quien').textContent = nom ? 'A nombre de ' + nom : ''; $('#f').hidden = true; $('#exito').hidden = false; sesion = null;
   } catch (er) { msg(er.message); }
   finally { enviando = false; go.disabled = false; render(); }
 };
 $('#mas').onclick = () => {
   files = []; sesion = null; token = ''; if (window.turnstile) try { turnstile.reset(); } catch {}
-  msg(''); $('#copiar').textContent = 'Copiar código';
+  msg(''); $('#copiar').textContent = 'Copiar número';
   $('#exito').hidden = true; $('#f').hidden = false; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 $('#copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#cod').textContent); $('#copiar').textContent = '¡Copiado!'; } catch {} };

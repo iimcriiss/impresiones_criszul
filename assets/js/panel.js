@@ -8,7 +8,7 @@ async function api(m, body) {
 const bajar = k => { const a = document.createElement('a'); a.href = '/api/admin?d=' + encodeURIComponent(k); document.body.append(a); a.click(); a.remove(); };
 const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>';
 function tarjeta(p) {
-  return '<article class="card ped rv"><header><span class="chip">' + esc(cod(p.id)) + '</span><time>' + new Date(p.f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) + '</time></header>'
+  return '<article class="card ped rv"><header><span class="chip" title="' + esc(cod(p.id)) + '">#' + num(p.id) + '</span><time>' + new Date(p.f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) + '</time></header>'
     + '<p><strong>' + (esc(p.m.c) || 'Sin nombre') + '</strong></p>' + (p.m.o ? '<p class="etq">Lo que pide el cliente</p><p class="nota">' + esc(p.m.o) + '</p>' : '')
     + '<p class="etq">Archivos que envió (' + p.a.length + ')</p><ul class="tiles">' + p.a.map(x => '<li class="tile"><div class="ext">' + esc(ext(x.m.n || '')) + '</div><div class="tx"><span class="nom">' + esc(x.m.n || x.k) + '</span><em>' + fmt(x.s) + '</em></div><button class="mini" data-d="' + esc(x.k) + '" aria-label="Descargar ' + esc(x.m.n || '') + '">' + IC + '</button></li>').join('') + '</ul>'
     + '<div class="acc"><button class="mini" data-r="' + esc(p.id) + '">Subir respuesta</button><button class="mini pri" data-t="' + esc(p.id) + '">Descargar todo</button><button class="mini del" data-b="' + esc(p.id) + '">Borrar</button></div></article>';
@@ -18,7 +18,7 @@ function pintar() {
   const ped = Object.keys(g).map(id => ({ id, a: g[id].sort((p, q) => p.k.localeCompare(q.k)), f: Math.max(...g[id].map(x => +new Date(x.f))), m: g[id][0].m })).sort((p, q) => q.f - p.f);
   const peso = datos.reduce((s, x) => s + x.s, 0);
   $('#stats').innerHTML = '<span><b>' + ped.length + '</b>pedidos</span><span><b>' + datos.length + '</b>archivos</span><span><b>' + fmt(peso) + '</b>en total</span>';
-  const t = bus.toLowerCase(), vis = t ? ped.filter(p => (cod(p.id) + ' ' + (p.m.c || '') + ' ' + (p.m.o || '') + ' ' + p.a.map(x => x.m.n || '').join(' ')).toLowerCase().includes(t)) : ped;
+  const t = bus.toLowerCase(), vis = t ? ped.filter(p => ('#' + num(p.id) + ' ' + cod(p.id) + ' ' + (p.m.c || '') + ' ' + (p.m.o || '') + ' ' + p.a.map(x => x.m.n || '').join(' ')).toLowerCase().includes(t)) : ped;
   $('#lista').innerHTML = vis.length ? vis.map(tarjeta).join('') : '<p class="vacio">' + (ped.length ? 'Nada coincide con tu búsqueda.' : 'Aún no hay archivos. Cuando alguien envíe, aparecerán aquí.') + '</p>';
   [...$('#lista').children].forEach((c, i) => c.style.setProperty('--d', Math.min(i, 8)));
 }
