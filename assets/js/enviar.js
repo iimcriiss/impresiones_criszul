@@ -7,7 +7,7 @@ document.title = 'Enviar archivos · ' + CFG.negocio; $('#neg').textContent = CF
 if (CFG.turnstile) {
   const d = document.createElement('div'); d.className = 'cf-turnstile'; d.dataset.sitekey = CFG.turnstile; d.dataset.callback = 'tsOk'; $('#ts').append(d);
   d.dataset.appearance = 'interaction-only'; 
-  window.tsOk = t => { token = t; };
+  window.tsOk = t => { token = t; }; window.tsCaduco = () => { token = ''; }; d.dataset.expiredCallback = 'tsCaduco';
   const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; s.async = true; document.head.append(s);
 }
 const libre = () => [...Array(MAX_ARCH).keys()].find(i => !files.some(f => f.i === i));
@@ -176,7 +176,12 @@ const subir = f => new Promise((ok, ko) => {
 $('#f').onsubmit = async e => {
   e.preventDefault(); if (enviando) return; msg('');
   if (!files.length) return msg('Elige al menos un archivo.');
-  if (CFG.turnstile && !token && !sesion) return msg('Confirma que no eres un robot.');
+  if (CFG.turnstile && !token && !sesion) {   // la verificación aún no termina: espera hasta 12 s en vez de fallar
+    enviando = true; go.disabled = true; msg('Verificando…', true);
+    for (let i = 0; i < 48 && !token; i++) await new Promise(r => setTimeout(r, 250));
+    enviando = false; go.disabled = false; msg('');
+    if (!token) return msg('No pudimos verificar. Revisa tu conexión (si usas Brave, apaga los escudos) e inténtalo otra vez.');
+  }
   enviando = true; go.disabled = true; go.classList.add('llena'); render(); global();
   try {
     if (!sesion) {

@@ -245,3 +245,11 @@ body[data-pag=enviar] .arch .ext.foto canvas{box-shadow:0 0 0 1px rgb(255 255 25
 #gvis[hidden],#gcam[hidden]{display:none}
 .gate .alt{display:block;margin:14px auto 0;padding:6px 8px;border:0;background:none;color:var(--mut);font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer}
 .gate .alt:hover{color:var(--ink)}
+
+/* Botón de descargar / volver a enviar: relleno suave con ícono cuadrado */
+body[data-pag] .enlace a.descargar{background:rgb(255 114 134/.14);border:0;border-radius:22px;padding:14px 18px 14px 14px;box-shadow:none}
+body[data-pag] .enlace a.descargar:hover{background:rgb(255 114 134/.22);border-color:transparent}
+body[data-pag] .descargar .ic{width:44px;height:44px;border-radius:14px;background:#ff7286}
+body[data-pag] .descargar svg{stroke:#2a1218}
+body[data-pag] .descargar .tx small{color:rgb(255 255 255/.68)}
+body[data-pag] .descargar .fl{color:#ff7286}
