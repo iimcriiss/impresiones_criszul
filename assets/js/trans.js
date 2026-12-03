@@ -1,7 +1,7 @@
 // Transición entre páginas: una cortina horizontal con los colores del negocio (rojo y vino).
 // Sale al tocar el botón de descargar / volver a enviar, y se abre en la página que llega.
 (() => {
-  const K = 'tr', ease = 'cubic-bezier(.77,0,.18,1)', T = 480, D = 90;
+  const K = 'tr', ease = 'cubic-bezier(.77,0,.18,1)', T = 340, D = 90;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const capa = () => {
     const c = document.createElement('div'); c.className = 'tr'; c.setAttribute('aria-hidden', 'true');
