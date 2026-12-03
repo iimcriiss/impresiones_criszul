@@ -191,7 +191,7 @@ $('#f').onsubmit = async e => {
       pinta(f); global();
     }
     if (fallos) throw new Error('No se enviaron ' + fallos + ' archivo(s). Toca Enviar para reintentar.');
-    const nom = val('#n'); $('#cod').textContent = '#' + num(sesion.pedido); $('#cod2').textContent = cod(sesion.pedido); $('#quien').textContent = nom ? 'A nombre de ' + nom : ''; $('#f').hidden = true; $('#exito').hidden = false; sesion = null;
+    const nom = val('#n'); $('#cod').textContent = '#' + num(sesion.pedido); $('#quien').textContent = nom ? 'A nombre de ' + nom : ''; $('#f').hidden = true; $('#exito').hidden = false; sesion = null;
   } catch (er) { msg(er.message); }
   finally { enviando = false; go.disabled = false; render(); }
 };

@@ -11,7 +11,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/iconos/favicon-16x16.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/iconos/icon-192x192.png">
     <link rel="apple-touch-icon" href="/assets/img/iconos/apple-icon-180x180.png">
-    <link rel="stylesheet" href="/assets/css/estilos.css?v=12">
+    <link rel="stylesheet" href="/assets/css/estilos.css?v=14">
     <script src="/assets/js/pre.js?v=10"></script>
     <meta name="robots" content="noindex">
     <title>Enviar archivos para imprimir</title>
@@ -20,8 +20,16 @@
 <body data-pag="enviar">
     <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
         <div class="card"><img class="logo" src="/assets/img/iconos/icon-192x192.png" alt="" width="64" height="64">
-            <h2 id="gt">Escanea el QR del mostrador</h2>
-            <p class="sub">Pídele a quien te atiende que te muestre el código QR para enviar tus archivos.</p><input id="tienda" hidden maxlength="6" inputmode="numeric" pattern="[0-9]*"
+            <h2 id="gt">Escanea el código del mostrador</h2>
+            <p class="sub">Pídele a quien te atiende que te muestre el código para enviar tus archivos.</p>
+            <button class="btn" id="gcam" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-1.6A1 1 0 0 1 9.5 4h5a1 1 0 0 1 .8.4L16.5 6H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><circle cx="12" cy="12.5" r="3.2" /></svg><span id="gcamt">Abrir cámara y escanear</span></button>
+            <div id="gvis" hidden>
+                <div class="visor"><video id="gvid" playsinline muted></video><span class="marco"></span></div>
+                <p class="pista">Apunta la cámara al código del cartel</p>
+                <button class="mini" id="gstop" type="button">Cancelar</button>
+            </div>
+            <p class="pista" id="gayuda">También puedes abrir la cámara normal de tu celular y apuntarla al código.</p>
+            <input id="tienda" hidden maxlength="6" inputmode="numeric" pattern="[0-9]*"
                 autocomplete="off" placeholder="······" aria-label="Código de la tienda">
             <p id="gmsg" role="alert"></p><button class="btn" id="gok" type="button" hidden>Continuar</button>
         </div>
@@ -57,14 +65,14 @@
             <p class="pista" id="quien"></p>
             <p>Si vas a preguntar por tu pedido, di este número.</p><button class="mini" id="copiar"
                 type="button">Copiar número</button>
-            <p class="pista">Código para descargar tus archivos: <b id="cod2"></b></p>
+            <p class="pista">Para descargar tus archivos después, usa este número (y tu nombre, si lo escribiste).</p>
             <button class="btn" id="mas" type="button">Subir más archivos</button>
         </div>
         <div class="enlace rv"><a class="descargar" href="recoger.html"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg></span><span class="tx"><b>¿Ya te avisaron?</b><small>Descargar mis archivos</small></span><span class="fl" aria-hidden="true">→</span></a></div>
     </main>
     <script src="/assets/js/comun.js?v=13"></script>
-    <script src="/assets/js/enviar.js?v=13"></script>
-    <script src="/assets/js/gate.js?v=13"></script>
+    <script src="/assets/js/enviar.js?v=14"></script>
+    <script src="/assets/js/gate.js?v=14"></script>
     <script src="/assets/js/ui.js?v=10"></script>
 </body>
 

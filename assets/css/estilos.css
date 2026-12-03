@@ -1,6 +1,9 @@
 /* Estilos compartidos (enviar, recoger y panel). Sin estilos en línea (CSP).
    Fondo: --difuminado 0px = nítido · 20px = muy borroso · --velo 0 = a todo color · 1 = todo liso (no bajar de .50) */
-@font-face{font-family:Saeada;src:url(/assets/fonts/saeada.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Saeada;src:url(/assets/fonts/saeada-regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Saeada;src:url(/assets/fonts/saeada-medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:Saeada;src:url(/assets/fonts/saeada-semibold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:Saeada;src:url(/assets/fonts/saeada-bold.woff) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:Bricolage;src:url(/assets/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:Inter;src:url(/assets/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:dark;--difuminado:14px;--velo:.88;--bgrgb:24 13 16;--ink:#fff7f2;--mut:#c4a6ab;--line:#5e3d46;--card:#331e24;--soft:#43242c;--campo:#24131a;--brand:#ff7286;--b1:#d6283d;--b2:#ee4a61;--ok:#4cc38a;--bad:#ff7a8a;--sombra:0 14px 36px rgb(0 0 0/.55);--r:22px}
@@ -231,3 +234,12 @@ body[data-pag=enviar] .arch .ext.t-txt{background:rgb(196 166 171/.16);color:var
 body[data-pag=enviar] .arch .ext.t-img{background:rgb(190 140 255/.16);color:#c9a2ff}
 body[data-pag=enviar] .arch .ext.foto{background:none;padding:0}
 body[data-pag=enviar] .arch .ext.foto canvas{box-shadow:0 0 0 1px rgb(255 255 255/.14)}
+
+/* Escáner de QR en la pantalla de entrada */
+#gcam svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#gvis{margin-top:6px}
+.visor{position:relative;width:100%;aspect-ratio:1;border-radius:22px;overflow:hidden;background:#000;margin-top:16px}
+.visor video{width:100%;height:100%;object-fit:cover;display:block}
+.visor .marco{position:absolute;inset:16%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px rgb(0 0 0/.4);pointer-events:none}
+#gayuda{margin-top:14px}
+#gvis[hidden],#gcam[hidden]{display:none}

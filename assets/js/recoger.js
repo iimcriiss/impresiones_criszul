@@ -1,20 +1,16 @@
 const msg = (t, info) => { const m = $('#msg'); m.textContent = t; m.className = info ? 'info' : ''; };
-// Escribe el código con guion solo: K7M2-9QXA, y busca apenas se completan los 8 caracteres
-$('#c').oninput = e => {
-  const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-  e.target.value = v.length > 4 ? v.slice(0, 4) + '-' + v.slice(4) : v;
-  if (v.length === 8 && !$('#go').disabled) $('#f').requestSubmit();
-};
+// Número del pedido: solo cifras (acepta que escriban el #)
+$('#c').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); };
 $('#f').onsubmit = async e => {
   e.preventDefault(); msg(''); $('#res').hidden = true;
-  const c = $('#c').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (c.length !== 8) return msg('El código tiene 8 caracteres, por ejemplo K7M2-9QXA.');
+  const n = $('#c').value, nom = $('#nom').value.trim();
+  if (n.length !== 4) return msg('El número del pedido tiene 4 cifras, por ejemplo 4821.');
   $('#go').disabled = true; $('#go').textContent = 'Buscando…';
   try {
-    const r = await fetch('/api/recoger?c=' + encodeURIComponent(c));
+    const r = await fetch('/api/recoger?n=' + n + '&nom=' + encodeURIComponent(nom));
     if (!r.ok) throw new Error(await err(r, 'No se pudo consultar. Inténtalo de nuevo.'));
     const lista = await r.json();
-    if (!lista.length) { msg('Todavía no hay nada listo para este código. Si ya te avisaron, revisa que esté bien escrito.', true); return; }
+    if (!lista.length) { msg('No encontramos nada listo con ese número. Revisa el número y, si pusiste nombre al enviar, escríbelo igual.', true); return; }
     const ul = $('#ls'); ul.innerHTML = '';
     lista.forEach((x, i) => {
       const li = document.createElement('li'), t = document.createElement('div'), n = document.createElement('span'), em = document.createElement('em'), a = document.createElement('a'), e2 = document.createElement('div');

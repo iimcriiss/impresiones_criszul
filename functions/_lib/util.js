@@ -43,3 +43,10 @@ export async function formatoValido(env, key, nombre) {
   }
 }
 export const descarga = (o, nombre) => new Response(o.body, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(o.size), 'content-disposition': "attachment; filename*=UTF-8''" + encodeURIComponent(nombre.replace(/[\r\n"]/g, '')), 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' } });
+
+// Número corto del pedido (1000-9999): la misma cuenta que num() en assets/js/comun.js
+export const numPedido = c => { let h = 2166136261; for (const ch of c) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h % 9000 + 1000; };
+// Nombre sin tildes ni mayúsculas, en palabras sueltas
+export const palabras = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(Boolean);
+// El nombre escrito coincide si son las primeras palabras del nombre guardado (María = María Pérez)
+export const mismoNombre = (escrito, guardado) => { const a = palabras(escrito), b = palabras(guardado); return a.join('').length >= 3 && a.length <= b.length && a.every((w, i) => w === b[i]); };
