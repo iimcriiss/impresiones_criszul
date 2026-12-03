@@ -5,13 +5,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#d6283d">
+    <meta name="theme-color" content="#ebebeb">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/iconos/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/iconos/favicon-16x16.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/iconos/icon-192x192.png">
     <link rel="apple-touch-icon" href="/assets/img/iconos/apple-icon-180x180.png">
-    <link rel="stylesheet" href="/assets/css/estilos.css?v=10">
+    <link rel="stylesheet" href="/assets/css/estilos.css?v=11">
     <script src="/assets/js/pre.js?v=10"></script>
     <meta name="robots" content="noindex">
     <title>Enviar archivos para imprimir</title>
@@ -41,10 +41,8 @@
             <input id="file" type="file" multiple
                 accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*">
             <ul id="ls"></ul>
-            <label class="l" for="n"><b class="num">2</b> Tu nombre</label><input id="n" maxlength="60" autocomplete="name"
+            <label class="l" for="n"><b class="num">2</b> Tu nombre <small>(opcional)</small></label><input id="n" maxlength="60" autocomplete="name"
                 placeholder="¿Cómo te llamas?">
-            <label class="l" for="o"><b class="num">3</b> ¿Qué necesitas? <small>(opcional)</small></label><textarea id="o" rows="3" maxlength="300"
-                placeholder="Ej: 2 copias a color, tamaño carta"></textarea>
             <div id="ts"></div>
             <p id="msg" role="alert"></p>
             <button class="btn" id="go">Enviar</button>

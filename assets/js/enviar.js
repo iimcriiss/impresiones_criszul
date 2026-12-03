@@ -73,7 +73,7 @@ dz.ondrop = e => { e.preventDefault(); dz.classList.remove('on'); add([...e.data
 // XMLHttpRequest solo para poder mostrar la barra de progreso
 const subir = f => new Promise((ok, ko) => {
   const x = new XMLHttpRequest(); x.open('PUT', '/api/subir');
-  const h = { 'content-type': 'application/octet-stream', 'x-ticket': sesion.ticket, 'x-indice': f.i, 'x-nombre': encodeURIComponent(f.file.name), 'x-cliente': encodeURIComponent(val('#n')), 'x-nota': encodeURIComponent(val('#o')) };
+  const h = { 'content-type': 'application/octet-stream', 'x-ticket': sesion.ticket, 'x-indice': f.i, 'x-nombre': encodeURIComponent(f.file.name), 'x-cliente': encodeURIComponent(val('#n')) };
   for (const k in h) x.setRequestHeader(k, h[k]);
   x.upload.onprogress = e => { if (e.lengthComputable) { f.p = e.loaded / e.total; f.st = Math.round(f.p * 100) + '%'; pinta(f); } };
   x.onload = () => x.status < 300 ? ok() : ko(new Error((() => { try { return JSON.parse(x.responseText).error; } catch {} })() || 'No se pudo subir.'));
@@ -83,7 +83,6 @@ const subir = f => new Promise((ok, ko) => {
 
 $('#f').onsubmit = async e => {
   e.preventDefault(); if (enviando) return; msg('');
-  if (!val('#n')) return msg('Escribe tu nombre.');
   if (!files.length) return msg('Elige al menos un archivo.');
   if (CFG.turnstile && !token && !sesion) return msg('Confirma que no eres un robot.');
   enviando = true; $('#go').disabled = true; $('#go').textContent = 'Enviando…'; files.forEach(pinta);
@@ -106,7 +105,7 @@ $('#f').onsubmit = async e => {
 };
 $('#mas').onclick = () => {
   files = []; sesion = null; token = ''; if (window.turnstile) try { turnstile.reset(); } catch {}
-  $('#o').value = ''; msg(''); $('#copiar').textContent = 'Copiar código';
+  msg(''); $('#copiar').textContent = 'Copiar código';
   $('#exito').hidden = true; $('#f').hidden = false; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 $('#copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#cod').textContent); $('#copiar').textContent = '¡Copiado!'; } catch {} };
