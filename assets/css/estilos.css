@@ -171,3 +171,37 @@ body[data-pag=enviar] main>.sub{grid-column:2;grid-row:4;font-size:1.2rem}
 body[data-pag=enviar] main>.enlace{grid-column:2;grid-row:5;max-width:440px;justify-content:stretch}
 body[data-pag=enviar] main>#f,body[data-pag=enviar] main>#exito{grid-column:1;grid-row:1/-1;align-self:center;margin:0}
 }
+
+/* ===== Lista en tarjetas y animaciones fluidas ===== */
+@keyframes entra{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.25)}to{transform:scale(1)}}
+@keyframes flota{50%{transform:translateY(-4px)}}
+@keyframes latido{50%{opacity:.82}}
+@keyframes pulso-barra{50%{opacity:.6}}
+@keyframes trazo{to{stroke-dashoffset:0}}
+body[data-pag=enviar] .arch{padding:10px;margin:0 0 8px;background:var(--soft);border:0;border-radius:16px;gap:2px 12px;transition:transform .25s cubic-bezier(.22,1,.36,1),background .25s}
+body[data-pag=enviar] .arch:hover{transform:translateY(-1px);background:rgb(255 255 255/.08)}
+body[data-pag=enviar] .arch:not(.ya){animation:entra .5s cubic-bezier(.22,1,.36,1) both}
+body[data-pag=enviar] .arch .ext,body[data-pag=enviar] .arch.done .ext{position:relative;width:48px;height:48px;background:var(--line);color:var(--brand)}
+body[data-pag=enviar] .arch.done .ext::after{content:"✓";position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#0b2a1b;font-size:12px;font-weight:800;display:grid;place-items:center;animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}
+body[data-pag=enviar] .arch button{width:34px;height:34px;padding:0;border-radius:50%;background:var(--line);color:var(--brand);font-size:1.2rem;line-height:1;display:grid;place-items:center;transition:transform .25s cubic-bezier(.22,1,.36,1),background .2s,color .2s}
+body[data-pag=enviar] .arch button:hover{background:var(--brand);color:#2b0a10;transform:rotate(90deg)}
+body[data-pag=enviar] .arch button:active{transform:rotate(90deg) scale(.9)}
+body[data-pag=enviar] .arch.err{background:rgb(255 122 138/.12);border:1.5px solid var(--bad)}
+body[data-pag=enviar] .barra{height:8px;border-radius:8px;background:var(--line);margin-top:4px}
+body[data-pag=enviar] .barra i{background:var(--brand);border-radius:8px;transition:width .5s cubic-bezier(.22,1,.36,1);animation:pulso-barra 1.4s ease-in-out infinite}
+body[data-pag=enviar] #ls{scroll-behavior:smooth;padding-bottom:16px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
+body[data-pag=enviar] #drop{transition:transform .35s cubic-bezier(.22,1,.36,1),background .25s,border-color .25s}
+body[data-pag=enviar] #drop .ic{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+body[data-pag=enviar] #drop svg{animation:flota 2.8s ease-in-out infinite}
+body[data-pag=enviar] .btn,body[data-pag=recoger] .btn{transition:transform .25s cubic-bezier(.22,1,.36,1),filter .2s}
+body[data-pag=enviar] .btn:hover:not(:disabled),body[data-pag=recoger] .btn:hover:not(:disabled){transform:translateY(-1px)}
+body[data-pag=enviar] .btn:active:not(:disabled),body[data-pag=recoger] .btn:active:not(:disabled){transform:scale(.985)}
+body[data-pag=enviar] .btn:disabled{animation:latido 1.2s ease-in-out infinite}
+body[data-pag=enviar] .enlace a.descargar{transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s}
+body[data-pag=enviar] .enlace a.descargar:hover{border-color:var(--brand);background:rgb(255 255 255/.07)}
+body[data-pag=enviar] .descargar .fl{transition:transform .3s cubic-bezier(.22,1,.36,1)}
+body[data-pag=enviar] .descargar:hover .fl{transform:translateX(5px)}
+body[data-pag=enviar] .exito .ok{animation:pop .55s cubic-bezier(.34,1.56,.64,1) both}
+body[data-pag=enviar] .exito .ok svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:trazo .6s .2s ease-out forwards}
+@media (prefers-reduced-motion:reduce){body[data-pag=enviar] .arch,body[data-pag=enviar] .arch::after,body[data-pag=enviar] .arch .ext::after,body[data-pag=enviar] .barra i,body[data-pag=enviar] #drop svg,body[data-pag=enviar] .btn:disabled,body[data-pag=enviar] .exito .ok,body[data-pag=enviar] .exito .ok svg path{animation:none!important;stroke-dashoffset:0}}
