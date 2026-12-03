@@ -142,28 +142,32 @@ body[data-pag=enviar] .top .neg,body[data-pag=enviar] h1{text-shadow:none}
 .btn,.mini{border-radius:999px}
 .enlace a.descargar{border-radius:999px;padding:14px 22px}
 
-/* ===== Rediseño enviar / recoger ===== */
+/* ===== Rediseño enviar / recoger (sin brillos) ===== */
+.btn,.btn:hover,.mini.pri{box-shadow:none}
+.top img,.hero .logo{filter:none}
 body[data-pag=enviar] .top img,body[data-pag=recoger] .top img{width:52px;height:52px}
 body[data-pag=enviar] h1{font-size:clamp(2.3rem,10vw,3.1rem);line-height:1;letter-spacing:-.045em;margin:24px 0 10px;text-wrap:balance}
 body[data-pag=enviar] .sub{font-size:1.05rem;margin-bottom:26px}
-body[data-pag=enviar] .card,body[data-pag=recoger] .card{background:linear-gradient(160deg,rgb(62 33 41/.82),rgb(38 21 27/.88));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgb(255 114 134/.22);border-radius:30px;padding:26px 22px 24px;box-shadow:inset 0 1px 0 rgb(255 255 255/.07),0 30px 70px rgb(0 0 0/.5)}
+body[data-pag=enviar] .card,body[data-pag=recoger] .card,body[data-pag=enviar] .gate .card{background:rgb(51 30 36/.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:30px;padding:26px 22px 24px;box-shadow:none}
 .paso b,.num{width:24px;height:24px;background:linear-gradient(135deg,var(--b2),var(--brand));color:#2b0a10}
-body[data-pag=enviar] #drop{padding:40px 16px 34px;border:2px dashed rgb(255 114 134/.55);border-radius:24px;background:radial-gradient(120% 90% at 50% 0,rgb(255 114 134/.16),transparent 70%),rgb(255 255 255/.03)}
-body[data-pag=enviar] #drop .ic{width:68px;height:68px;background:linear-gradient(135deg,var(--b1),var(--b2));box-shadow:0 10px 26px rgb(214 40 61/.45)}
+body[data-pag=enviar] #drop{padding:32px 16px 26px;border:2px dashed rgb(255 114 134/.55);border-radius:24px;background:rgb(255 255 255/.03)}
+body[data-pag=enviar] #drop .ic{width:68px;height:68px;background:linear-gradient(135deg,var(--b1),var(--b2));box-shadow:none}
 body[data-pag=enviar] #drop svg{width:30px;height:30px;stroke:#fff}
 body[data-pag=enviar] #drop b{font-size:1.2rem}
-body[data-pag=enviar] #drop:hover,body[data-pag=enviar] #drop.on{border-color:var(--brand);background:radial-gradient(120% 90% at 50% 0,rgb(255 114 134/.27),transparent 70%),rgb(255 255 255/.04)}
+body[data-pag=enviar] #drop:hover,body[data-pag=enviar] #drop.on{border-color:var(--brand);background:rgb(255 255 255/.06)}
 body[data-pag=enviar] input:not(#file),body[data-pag=recoger] input,body[data-pag=enviar] textarea{min-height:54px;border-radius:18px;background:rgb(20 10 14/.65);border-color:rgb(255 255 255/.12)}
 body[data-pag=enviar] textarea{min-height:0}
-body[data-pag=enviar] .btn,body[data-pag=recoger] .btn{min-height:58px;font-size:1.1rem;margin-top:22px;box-shadow:inset 0 1px 0 rgb(255 255 255/.28),0 14px 30px rgb(214 40 61/.4)}
+body[data-pag=enviar] .btn,body[data-pag=recoger] .btn{min-height:58px;font-size:1.1rem;margin-top:22px;box-shadow:none}
 body[data-pag=enviar] .enlace{margin-top:6px}
-body[data-pag=enviar] .enlace a.descargar{background:rgb(255 255 255/.04);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1.5px solid rgb(255 114 134/.45);box-shadow:none;padding:12px 22px 12px 14px}
+body[data-pag=enviar] .enlace a.descargar{background:rgb(255 255 255/.04);border:1.5px solid rgb(255 114 134/.45);box-shadow:none;padding:12px 22px 12px 14px}
 body[data-pag=enviar] .descargar .ic{background:rgb(255 114 134/.16)}
+/* Muchos archivos: la lista se desplaza dentro de la tarjeta y la página no se estira */
+body[data-pag=enviar] #ls{max-height:min(30svh,250px);overflow-y:auto;overscroll-behavior:contain;padding-right:8px;margin-top:12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 @media (min-width:960px){
-body[data-pag=enviar] main{max-width:1120px;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,500px);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:88px;padding:48px 32px}
-body[data-pag=enviar] main>.top{grid-column:1;grid-row:2}
-body[data-pag=enviar] main>h1{grid-column:1;grid-row:3;font-size:clamp(3.4rem,5.2vw,4.8rem);margin:28px 0 14px}
-body[data-pag=enviar] main>.sub{grid-column:1;grid-row:4;font-size:1.2rem}
-body[data-pag=enviar] main>.enlace{grid-column:1;grid-row:5;max-width:440px;justify-content:stretch}
-body[data-pag=enviar] main>#f,body[data-pag=enviar] main>#exito{grid-column:2;grid-row:1/-1;align-self:center;margin:0}
+body[data-pag=enviar] main{max-width:1120px;min-height:100svh;display:grid;grid-template-columns:minmax(440px,500px) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:88px;padding:48px 32px}
+body[data-pag=enviar] main>.top{grid-column:2;grid-row:2}
+body[data-pag=enviar] main>h1{grid-column:2;grid-row:3;font-size:clamp(3.4rem,5.2vw,4.8rem);margin:28px 0 14px}
+body[data-pag=enviar] main>.sub{grid-column:2;grid-row:4;font-size:1.2rem}
+body[data-pag=enviar] main>.enlace{grid-column:2;grid-row:5;max-width:440px;justify-content:stretch}
+body[data-pag=enviar] main>#f,body[data-pag=enviar] main>#exito{grid-column:1;grid-row:1/-1;align-self:center;margin:0}
 }
