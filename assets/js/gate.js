@@ -11,13 +11,19 @@
   const abrir = () => { cerrarCamara(); try { localStorage.setItem('acc', Date.now() + 5.5 * 3600 * 1000); } catch (e) {} g.classList.add('fuera'); main.inert = false; setTimeout(() => g.remove(), 400); };
   const volver = () => { try { localStorage.removeItem('acc'); } catch (e) {} document.documentElement.classList.remove('acceso'); main.inert = true; inp.focus(); };
   main.inert = !rec; inp.maxLength = LARGO; if (!rec) inp.focus();
-  const esperar = async () => { for (let i = 0; i < 24 && CFG.turnstile && !token; i++) await new Promise(r => setTimeout(r, 250)); };
+  // Espera la verificación «no soy un robot» (hasta 12 s) y, si no llega, la reinicia y espera otros 12 s
+  const esperar = async () => {
+    for (let ronda = 0; ronda < 2 && CFG.turnstile && !token; ronda++) {
+      if (ronda && window.turnstile) try { turnstile.reset(); } catch (e) {}
+      for (let i = 0; i < 48 && !token; i++) await new Promise(r => setTimeout(r, 250));
+    }
+  };
   async function entrar() {
     aviso(''); if (!inp.value.trim()) return aviso('Escribe el código de la tienda.');
     btn.disabled = true; btn.textContent = 'Verificando…'; cam.disabled = true; camt.textContent = 'Verificando…';
     try {
       await esperar();
-      if (CFG.turnstile && !token) throw new Error('No pudimos verificar. Recarga la página e inténtalo de nuevo.');
+      if (CFG.turnstile && !token) throw new Error('No pudimos verificar. Recarga la página; si usas Brave, apaga los escudos para esta página.');
       const r = await fetch('/api/subir', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, codigo: inp.value.trim() }) });
       if (!r.ok) { if (window.turnstile) turnstile.reset(); token = ''; throw new Error(await err(r, 'No se pudo verificar el código.')); }
       sesion = await r.json();            // el formulario reutiliza este permiso
