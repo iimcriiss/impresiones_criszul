@@ -18,6 +18,7 @@ const go = $('#go'), rell = document.createElement('span'), lab = document.creat
 rell.className = 'rell'; go.textContent = ''; go.append(rell, lab);
 const etq = t => { lab.textContent = t; };
 const rotulo = () => files.length ? 'Enviar ' + files.length + (files.length > 1 ? ' archivos' : ' archivo') : 'Enviar';
+etq(rotulo());
 function global() {
   const tot = files.reduce((s, f) => s + f.file.size, 0) || 1;
   const hecho = files.reduce((s, f) => s + f.file.size * (f.ok ? 1 : f.p || 0), 0);
