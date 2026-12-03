@@ -253,3 +253,9 @@ body[data-pag] .descargar .ic{width:44px;height:44px;border-radius:14px;backgrou
 body[data-pag] .descargar svg{stroke:#2a1218}
 body[data-pag] .descargar .tx small{color:rgb(255 255 255/.68)}
 body[data-pag] .descargar .fl{color:#ff7286}
+
+/* Cortina de transición entre páginas */
+.tr{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
+.tr i{position:absolute;inset:0;display:block;will-change:transform}
+.tr i:nth-child(1){background:linear-gradient(135deg,#d6283d,#ee4a62)}
+.tr i:nth-child(2){background:#2a1a1f}
