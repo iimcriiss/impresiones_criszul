@@ -280,3 +280,13 @@ body[data-pag=enviar] .exito.stag.on>:nth-child(9){transition-delay:1.1s}
 .cod .od{display:block;height:1.15em;overflow:hidden}
 .cod .od b{display:block;font-weight:inherit}
 .cod .od b span{display:block;height:1.15em}
+/* Miniaturas en la página de descarga */
+body[data-pag=recoger] .tile .ext{width:48px;height:48px}
+body[data-pag=recoger] .tile .ext.t-pdf{background:rgb(255 122 138/.16);color:#ff7a8a}
+body[data-pag=recoger] .tile .ext.t-doc{background:rgb(110 168 255/.16);color:#8ab8ff}
+body[data-pag=recoger] .tile .ext.t-xls{background:rgb(76 195 138/.16);color:#4cc38a}
+body[data-pag=recoger] .tile .ext.t-ppt{background:rgb(255 176 103/.16);color:#ffb067}
+body[data-pag=recoger] .tile .ext.t-txt{background:rgb(196 166 171/.16);color:var(--mut)}
+body[data-pag=recoger] .tile .ext.t-img{background:rgb(190 140 255/.16);color:#c9a2ff}
+body[data-pag=recoger] .tile .ext.foto{background:none;padding:0}
+body[data-pag=recoger] .tile .ext.foto canvas{box-shadow:0 0 0 1px rgb(255 255 255/.14);animation:entra .35s both}

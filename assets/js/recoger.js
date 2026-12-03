@@ -1,3 +1,16 @@
+// Miniatura del archivo: se baja una copia (solo si pesa lo razonable) y se dibuja en el cuadrito. De una en una; si falla, queda la extensión.
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+let cola = Promise.resolve();
+const miniatura = (x, e) => {
+  if (!(FOTO.test(x.n) || PDF.test(x.n) || OFI.test(x.n)) || x.s > (FOTO.test(x.n) ? 25 : 30) * 1048576) return;
+  cola = cola.then(async () => {
+    try {
+      const r = await fetch('/api/recoger?d=' + encodeURIComponent(x.k)); if (!r.ok || !e.isConnected) return;
+      let b = await r.blob(), m = MIME[x.n.split('.').pop().toLowerCase()]; if (m) b = new Blob([b], { type: m });
+      await miniDe(b, x.n, e, () => e.isConnected);
+    } catch {}
+  });
+};
 const msg = (t, info) => { const m = $('#msg'); m.textContent = t; m.className = info ? 'info' : ''; };
 // Número del pedido: solo cifras (acepta que escriban el #)
 $('#c').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); };
@@ -15,7 +28,7 @@ $('#f').onsubmit = async e => {
     lista.forEach((x, i) => {
       const li = document.createElement('li'), t = document.createElement('div'), n = document.createElement('span'), em = document.createElement('em'), a = document.createElement('a'), e2 = document.createElement('div');
       li.className = 'tile'; li.style.setProperty('animation-delay', i * 60 + 'ms'); t.className = 'tx'; n.className = 'nom'; n.textContent = x.n; em.textContent = fmt(x.s);
-      e2.className = 'ext'; e2.textContent = ext(x.n); a.className = 'mini pri'; a.textContent = 'Descargar'; a.href = '/api/recoger?d=' + encodeURIComponent(x.k);
+      e2.className = 'ext t-' + tipo(x.n); e2.textContent = ext(x.n); miniatura(x, e2); a.className = 'mini pri'; a.textContent = 'Descargar'; a.href = '/api/recoger?d=' + encodeURIComponent(x.k);
       t.append(n, em); li.append(e2, t, a); ul.append(li);
     });
     $('#res').hidden = false; $('#res').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
