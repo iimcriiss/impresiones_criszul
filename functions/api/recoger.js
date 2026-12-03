@@ -17,11 +17,12 @@ export async function onRequestGet({ request, env }) {
     for (const x of l.objects) { const c = x.key.split('/')[1]; if (CODIGO.test(c) && numPedido(c) === n && (!((x.customMetadata && x.customMetadata.c) || '').trim() || mismoNombre(nom, x.customMetadata.c))) codigos.add(c); }
     cursor = l.truncated ? l.cursor : null;
   } while (cursor);
-  if (!codigos.size) { await new Promise(ok => setTimeout(ok, 500)); return json([]); }
+  if (!codigos.size) { await new Promise(ok => setTimeout(ok, 500)); return json({ estado: 'no' }); }
   const out = [];
   for (const c of codigos) {
     const l = await env.FILES.list({ prefix: 'r/' + c + '/', limit: 20, include: ['customMetadata'] });
     for (const x of l.objects) out.push({ k: x.key, n: (x.customMetadata && x.customMetadata.n) || 'archivo', s: x.size });
   }
-  return json(out);
+  // Pedido encontrado: sin archivos todavía = "en proceso"; con archivos = listo para descargar
+  return json(out.length ? { estado: 'listo', archivos: out } : { estado: 'proceso' });
 }

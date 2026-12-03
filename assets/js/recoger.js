@@ -11,7 +11,7 @@ const miniatura = (x, e) => {
     } catch {}
   });
 };
-const msg = (t, info) => { const m = $('#msg'); m.textContent = t; m.className = info ? 'info' : ''; };
+const msg = (t, tipo) => { const m = $('#msg'); m.textContent = t; m.className = tipo || ''; };
 // Número del pedido: solo cifras (acepta que escriban el #)
 $('#c').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); };
 $('#f').onsubmit = async e => {
@@ -22,8 +22,10 @@ $('#f').onsubmit = async e => {
   try {
     const r = await fetch('/api/recoger?n=' + n + '&nom=' + encodeURIComponent(nom));
     if (!r.ok) throw new Error(await err(r, 'No se pudo consultar. Inténtalo de nuevo.'));
-    const lista = await r.json();
-    if (!lista.length) { msg('No encontramos nada listo con ese número. Revisa el número y, si pusiste nombre al enviar, escríbelo igual.', true); return; }
+    const d = await r.json();
+    if (d.estado === 'no') { msg('No encontramos ningún pedido con ese número. Revísalo y, si pusiste nombre al enviar, escríbelo igual.'); return; }
+    if (d.estado === 'proceso') { msg('✓ Ya recibimos tu pedido #' + n + ' y está en proceso. Cuando esté listo, vuelve a consultar aquí.', 'ok'); return; }
+    const lista = d.archivos;
     const ul = $('#ls'); ul.innerHTML = '';
     lista.forEach((x, i) => {
       const li = document.createElement('li'), t = document.createElement('div'), n = document.createElement('span'), em = document.createElement('em'), a = document.createElement('a'), e2 = document.createElement('div');

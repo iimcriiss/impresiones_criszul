@@ -18,12 +18,16 @@ export async function onRequestGet({ request, env }) {
     const o = await env.FILES.get(d); if (!o) return json({ error: 'No existe' }, 404);
     return descarga(o, (o.customMetadata && o.customMetadata.n) || 'archivo');
   }
-  const out = []; let cursor;
-  do {
-    const l = await env.FILES.list({ prefix: 'p/', cursor, limit: 1000, include: ['customMetadata'] });
-    for (const x of l.objects) out.push({ k: x.key, s: x.size, f: x.uploaded, m: x.customMetadata || {} });
-    cursor = l.truncated ? l.cursor : null;
-  } while (cursor && out.length < 3000);
+  // p/ = lo que envió el cliente · r/ = lo que respondiste (el panel las separa por la primera letra de la llave)
+  const out = [];
+  for (const pre of ['p/', 'r/']) {
+    let cursor;
+    do {
+      const l = await env.FILES.list({ prefix: pre, cursor, limit: 1000, include: ['customMetadata'] });
+      for (const x of l.objects) out.push({ k: x.key, s: x.size, f: x.uploaded, m: x.customMetadata || {} });
+      cursor = l.truncated ? l.cursor : null;
+    } while (cursor && out.length < 3000);
+  }
   return json(out);
 }
 

@@ -1,4 +1,6 @@
-let datos = [], g = {}, bus = '';
+let datos = [], crudo = [], resp = [], rg = {}, g = {}, bus = '';
+// El servidor manda todo junto: lo que envió el cliente (p/) y lo que respondiste (r/)
+const aplicar = d => { crudo = d; datos = d.filter(x => x.k[0] === 'p'); resp = d.filter(x => x.k[0] === 'r'); };
 async function api(m, body) {
   const r = await fetch('/api/admin', { method: m, headers: body ? { 'content-type': 'application/json' } : {}, body: body && JSON.stringify(body) });
   if (r.status === 401) throw Object.assign(new Error(await err(r, 'No autorizado')), { auth: true });
@@ -9,6 +11,7 @@ const bajar = k => { const a = document.createElement('a'); a.href = '/api/admin
 const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>';
 const IC_UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 20h14"/></svg>';
 const IC_DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg>';
+const IC_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const IC_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const desk = matchMedia('(min-width:860px)');   // computador: lista y detalle a la vez · celular: una pantalla a la vez
 let sel = null, anim = false;
@@ -32,16 +35,18 @@ const miniatura = (x, e) => {
   });
 };
 
-const item = p => '<button type="button" class="it' + (p.id === sel ? ' on' : '') + '" data-p="' + esc(p.id) + '"><span class="chip">#' + num(p.id) + '</span><span class="in"><b>' + (esc(p.m.c) || 'Sin nombre') + '</b><small>' + pl(p.a.length, 'archivo', 'archivos') + ' · ' + fmt(p.s) + '</small></span><time>' + hora(p.f) + '</time></button>';
+const item = p => '<button type="button" class="it' + (p.id === sel ? ' on' : '') + '" data-p="' + esc(p.id) + '"><span class="chip">#' + num(p.id) + '</span><span class="in"><b>' + (esc(p.m.c) || 'Sin nombre') + '</b><small>' + pl(p.a.length, 'archivo', 'archivos') + ' · ' + fmt(p.s) + (rg[p.id] ? ' · <span class="rsp">✓ Respondido</span>' : '') + '</small></span><time>' + hora(p.f) + '</time></button>';
 function detalle(p) {
   return '<article class="card det' + (anim ? ' nueva' : '') + '"><button type="button" class="atras" data-x="1">' + IC_BACK + 'Pedidos</button>'
     + '<header><span class="chip">#' + num(p.id) + '</span><div><h2>' + (esc(p.m.c) || 'Sin nombre') + '</h2><time>' + completa(p.f) + ' · ' + fmt(p.s) + '</time></div></header>'
     + (p.m.o ? '<p class="etq">Lo que pide el cliente</p><p class="nota">' + esc(p.m.o) + '</p>' : '')
     + '<p class="etq">Archivos que envió (' + p.a.length + ')</p><ul class="fg">' + p.a.map(x => { const n = x.m.n || x.k;
       return '<li class="fc"><div class="ext t-' + tipo(n) + '" data-k="' + esc(x.k) + '">' + esc(ext(n)) + '</div><div class="fi"><div class="tx"><span class="nom">' + esc(n) + '</span><em>' + fmt(x.s) + '</em></div><button type="button" class="dl" data-d="' + esc(x.k) + '" aria-label="Descargar ' + esc(n) + '">' + IC + '</button></div></li>'; }).join('') + '</ul>'
+    + (rg[p.id] ? '<div class="resp"><p class="rt">' + IC_OK + 'Respuesta enviada (' + rg[p.id].length + ')</p><time>' + completa(Math.max(...rg[p.id].map(x => +new Date(x.f)))) + ' · el cliente ya puede descargarla con su número</time><ul>' + rg[p.id].map(x => '<li>' + esc(x.m.n || x.k) + ' <em>' + fmt(x.s) + '</em></li>').join('') + '</ul></div>' : '')
     + '<div class="acc2"><button type="button" class="mini pri" data-t="' + esc(p.id) + '">Descargar todo</button><button type="button" class="mini" data-r="' + esc(p.id) + '">' + IC_UP + 'Subir respuesta</button><button type="button" class="mini del" data-b="' + esc(p.id) + '" aria-label="Borrar pedido" title="Borrar pedido">' + IC_DEL + '</button></div></article>';
 }
 function pintar() {
+  rg = {}; for (const x of resp.sort((p, q) => p.k.localeCompare(q.k))) (rg[x.k.split('/')[1]] = rg[x.k.split('/')[1]] || []).push(x);
   g = {}; for (const x of datos) (g[x.k.split('/')[1]] = g[x.k.split('/')[1]] || []).push(x);
   const ped = Object.keys(g).map(id => ({ id, a: g[id].sort((p, q) => p.k.localeCompare(q.k)), f: Math.max(...g[id].map(x => +new Date(x.f))), m: g[id][0].m, s: g[id].reduce((t, x) => t + x.s, 0) })).sort((p, q) => q.f - p.f);
   const peso = datos.reduce((s, x) => s + x.s, 0);
@@ -60,7 +65,7 @@ function abrir(id) { sel = id; anim = true; if (!desk.matches && !(history.state
 function cerrar() { if (history.state && history.state.d) history.back(); else { sel = null; pintar(); } }
 addEventListener('popstate', () => { if (!desk.matches) { sel = null; pintar(); } });
 desk.onchange = () => { if (!$('#panel').hidden) pintar(); };
-async function cargar() { datos = await api('GET'); pintar(); $('#loginbox').hidden = true; $('#panel').hidden = false; }
+async function cargar() { aplicar(await api('GET')); pintar(); $('#loginbox').hidden = true; $('#panel').hidden = false; }
 function subirRespuesta(id) {
   const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true;
   inp.onchange = async () => {
@@ -69,7 +74,7 @@ function subirRespuesta(id) {
         const r = await fetch('/api/admin', { method: 'PUT', body: f, headers: { 'content-type': 'application/octet-stream', 'x-codigo': id, 'x-nombre': encodeURIComponent(f.name) } });
         if (!r.ok) throw new Error(await err(r, 'No se pudo subir ' + f.name));
       }
-      toast('Listo. El cliente ya puede descargarlo con su código.');
+      await cargar(); toast('Respuesta enviada.');
     } catch (er) { toast(er.message, 1); }
   };
   inp.click();
@@ -99,9 +104,9 @@ setInterval(async () => {
   if (document.hidden || $('#panel').hidden) return;
   try {
     const d = await api('GET');
-    if (firmaDatos(d) === firmaDatos(datos)) return;
+    if (firmaDatos(d) === firmaDatos(crudo)) return;
     const antes = new Set(datos.map(x => x.k.split('/')[1]));
-    datos = d; pintar();
-    if (d.some(x => !antes.has(x.k.split('/')[1]))) toast('Llegó un pedido nuevo 🍓');
+    aplicar(d); pintar();
+    if (datos.some(x => !antes.has(x.k.split('/')[1]))) toast('Llegó un pedido nuevo 🍓');
   } catch (er) { if (er.auth) location.reload(); }
 }, 60000);

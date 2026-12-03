@@ -349,3 +349,12 @@ body[data-pag=admin] .fc .ext.t-img{background:rgb(190 140 255/.16);color:#c9a2f
   .acc2 .mini:not(.pri):not(.del){flex:1 1 auto;justify-content:center}
   .acc2{position:sticky;bottom:0;margin:18px -16px -16px;padding:14px 16px 16px;background:linear-gradient(to top,rgb(51 30 36) 72%,rgb(51 30 36/0));border-radius:0 0 28px 28px}
 }
+/* Estado "en proceso" (cliente) y panel "Respuesta enviada" (admin) */
+#msg.ok{color:var(--ok);font-weight:700}
+.rsp{color:var(--ok);font-weight:700}
+.resp{margin-top:18px;padding:14px 16px;border-radius:18px;background:rgb(76 195 138/.12);border:1.5px solid rgb(76 195 138/.45)}
+.resp .rt{display:flex;align-items:center;gap:8px;margin:0;font-weight:800;color:var(--ok)}
+.resp .rt svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.resp time{display:block;color:var(--mut);font-size:.82rem;margin-top:2px}
+.resp ul{margin:10px 0 0;padding:0;list-style:none}
+.resp li{font-size:.9rem;padding:3px 0;overflow-wrap:anywhere}.resp li em{color:var(--mut);font-style:normal;font-size:.8rem;margin-left:4px}
